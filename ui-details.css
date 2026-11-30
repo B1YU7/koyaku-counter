@@ -277,6 +277,25 @@
 .machine-settings-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .machine-add-button { flex: 1 1 130px; background: #29865b; }
 .machine-delete-button { align-self: flex-end; }
+/* 機種名・入力欄・削除ボタンは横一列に配置する。 */
+#machine-edit-detail > .machine-settings-group {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+#machine-edit-detail > .machine-settings-group > label {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+#machine-edit-detail #machine-name-input {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+}
+#machine-edit-detail .machine-delete-button {
+  align-self: center;
+  white-space: nowrap;
+}
 .machine-delete-button:disabled { opacity: .45; cursor: not-allowed; }
 .machine-export-button,
 .machine-import-button {
@@ -761,6 +780,7 @@
 /* v61: 設定内の3項目と全体テーマの行高を統一する。文字サイズは変更しない。 */
 .display-settings-group {
   grid-template-rows: auto repeat(3, 56px) auto 104px;
+  padding-bottom: 15px;
 }
 .display-settings-group > .column-setting,
 .display-settings-group > .shape-setting,

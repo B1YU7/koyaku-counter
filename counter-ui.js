@@ -181,6 +181,87 @@ function updateCounterNumber(counterData, button, titleText) {
     `${titleText}、${counterData.count}回。タップで${operation}、長押しで数値編集`);
 }
 
+// 数字の描画位置を基準に、枠の上余白と行間を揃える。
+const counterSpacingContext = document.createElement("canvas").getContext("2d");
+function counterTextInk(element, text) {
+  const style = getComputedStyle(element);
+  const size = parseFloat(style.fontSize);
+  const line = parseFloat(style.lineHeight) || size * 1.2;
+  const ctx = counterSpacingContext;
+  if (!ctx) return { topFromBottom: line * 0.85, bottomGap: line * 0.15 };
+  ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  const m = ctx.measureText(text);
+  const ascent = m.fontBoundingBoxAscent ?? size * 0.8;
+  const descent = m.fontBoundingBoxDescent ?? size * 0.2;
+  const baseline = (line - ascent - descent) / 2 + ascent;
+  return {
+    topFromBottom: line - baseline + (m.actualBoundingBoxAscent ?? size * 0.7),
+    bottomGap: line - baseline - (m.actualBoundingBoxDescent ?? 0),
+    inkDescent: m.actualBoundingBoxDescent ?? 0
+  };
+}
+
+// 日本語などの代替フォントでも、小役名の実際の最終行ベースラインを取得する。
+function counterLabelBottomGap(label) {
+  const ink = counterTextInk(label, label.textContent);
+  const marker = document.createElement("span");
+  marker.style.cssText = "display:inline-block;width:0;height:0;padding:0;border:0;vertical-align:baseline";
+  marker.setAttribute("aria-hidden", "true");
+  // 小役名を基準に測り、行の移動によるoffsetTopの丸め誤差を避ける。
+  const previousPosition = label.style.position;
+  label.style.position = "relative";
+  label.appendChild(marker);
+  const gap = marker.offsetParent === label
+    ? label.clientHeight - marker.offsetTop - (ink.inkDescent ?? 0)
+    : ink.bottomGap;
+  marker.remove();
+  label.style.position = previousPosition;
+  return gap;
+}
+
+function balanceCounterSpacing(list) {
+  if (!list.getClientRects().length) return;
+  const items = Array.from(list.children);
+  if (!items.length) return;
+  // 実際に折り返された行を取得する。端数行・横表示にも対応する。
+  const rows = [];
+  for (const item of items) {
+    const y = item.offsetTop;
+    const previous = rows[rows.length - 1];
+    if (previous && previous.y === y) previous.items.push(item);
+    else rows.push({ y, items: [item] });
+  }
+  const rowBottomGaps = rows.map(row => {
+    const labels = row.items.map(item => item.querySelector(".title"));
+    const tallestLabel = Math.max(...labels.map(label => label.offsetHeight));
+    return Math.min(...labels.filter(label => label.offsetHeight === tallestLabel)
+      .map(counterLabelBottomGap));
+  });
+  const cardStyle = getComputedStyle(list.parentElement);
+  const bottomGap = parseFloat(cardStyle.paddingBottom) + rowBottomGaps[rowBottomGaps.length - 1];
+  const heading = list.previousElementSibling;
+  const topGap = heading && !heading.hidden
+    ? parseFloat(getComputedStyle(heading).marginBottom)
+    : parseFloat(cardStyle.paddingTop);
+  const heights = rows.map((row, index) => {
+    // 同じ文字サイズならカウント操作で余白が揺れないよう「0」を基準にする。
+    const inkHeight = Math.max(...row.items.map(item => {
+      const number = item.querySelector(".number");
+      return counterTextInk(number, "0").topFromBottom + parseFloat(getComputedStyle(number).paddingBottom);
+    }));
+    // 最上段はv83の上下余白を維持。2段目以降は直前の小役名の下の
+    // 空白を差し引き、既存のrow-gapを見た目の縦間隔の基準にする。
+    return Math.max(0, inkHeight + (index === 0 ? bottomGap - topGap : -rowBottomGaps[index - 1]));
+  });
+  rows.forEach((row, index) => {
+    for (const item of row.items) {
+      const number = item.querySelector(".number");
+      const nextHeight = `${heights[index]}px`;
+      if (number.style.height !== nextHeight) number.style.height = nextHeight;
+    }
+  });
+}
+
 // 表示中の同じ小役だけ更新する。別モードにある小役は再描画対象外。
 function refreshVisibleCounterNumber(counterData) {
   let updated = false;
@@ -190,7 +271,10 @@ function refreshVisibleCounterNumber(counterData) {
       const button = item.querySelector(".counter");
       const title = item.querySelector(".title");
       if (button && title) {
+        const number = item.querySelector(".number");
+        const previousSize = number.style.fontSize;
         updateCounterNumber(counterData, button, title.textContent);
+        if (previousSize !== number.style.fontSize) balanceCounterSpacing(list);
         updated = true;
       }
     }
@@ -209,8 +293,12 @@ function resizeCounterNumbers() {
       const title = item.querySelector(".title");
       if (data && button && title) updateCounterNumber(data, button, title.textContent);
     });
+    balanceCounterSpacing(list);
   }
 }
+
+// 幅変更後もカウンターのDOMを維持して再調整する。
+window.addEventListener("resize", () => requestAnimationFrame(resizeCounterNumbers));
 
 function renderCounterGroup(targetList, groupCounters) {
   targetList.replaceChildren();
@@ -316,6 +404,7 @@ function renderCounterGroup(targetList, groupCounters) {
     targetList.appendChild(item);
     updateCounterNumber(counterData, counter, title.textContent);
   });
+  balanceCounterSpacing(targetList);
 }
 
 function selectCounterMode(modeId) {
