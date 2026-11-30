@@ -435,14 +435,16 @@
   width: 100%;
   min-width: 0;
   min-height: 0;
-  padding: 5px;
+  padding: 12px;
+  border-radius: 9px;
   background: var(--surface-soft, #f8f8f8);
   overflow: hidden;
+  box-sizing: border-box;
 }
 .number-size-preview-label {
   flex-shrink: 0;
   color: var(--muted, #666);
-  font-size: 12px;
+  font-size: 13px;
 }
 .number-size-preview-number {
   display: block;
