@@ -903,3 +903,45 @@
 
 /* 機種一覧を設定トップに直接表示する。 */
 #settings-overview > #machine-settings-overview { margin-bottom: 20px; }
+
+/* v90: 片手操作用のコンパクト表示。通常表示の寸法・機種別設定は変えない。 */
+.header-layout-controls { grid-column: 1; grid-row: 1; justify-self: start; display: flex; gap: 4px; align-items: center; min-width: 0; }
+.header-layout-controls .compact-toggle { width: 36px; flex: none; }
+.compact-toggle[aria-pressed="true"] { border-color: var(--text,#222); background: var(--border,#ddd); }
+.app-header-inner:has(.compact-toggle:not([hidden])) > .machine-header-row { max-width: min(360px, calc(100vw - 210px)); }
+.landscape-mode .app-header-inner:has(.compact-toggle:not([hidden])) > .machine-header-row { max-width: min(360px, calc(100dvh - 210px)); }
+.global-settings-group .compact-side-setting { border-top: 1px solid var(--border,#ddd); }
+.global-settings-group .compact-side-setting .theme-setting-label { white-space: normal; }
+#app-content.compact-view { overflow: hidden; scrollbar-gutter: auto; }
+#app-content.compact-view > .content-inner { display: flex; align-items: flex-end; justify-content: flex-end; width: 100%; max-width: none; height: 100%; padding: 0; }
+#app-content.compact-view[data-compact-side="left"] > .content-inner { justify-content: flex-start; }
+.compact-view #main-screen {
+  width: 50%; height: min(100%, calc(var(--app-visual-height, 100dvh) / 3));
+  min-width: 0; overflow: hidden; padding: 5px; border: 1px solid var(--border,#ddd);
+  border-radius: 12px; background: var(--surface,#fff);
+}
+.landscape-mode .compact-view #main-screen { height: min(100%, calc(100dvw / 3)); }
+.compact-view #main-screen .counter-landscape-layout { display: flex; flex-direction: column; gap: 4px; height: 100%; min-height: 0; }
+.compact-view #main-screen .counter-work-area { flex: 1 1 0; min-height: 0; max-height: none; width: 100%; overflow-y: auto; overflow-x: hidden; padding: 0; overscroll-behavior: contain; scrollbar-width: none; }
+.compact-view #main-screen .counter-work-area::-webkit-scrollbar { display: none; }
+.compact-view #main-screen .total-games-row { grid-template-columns: auto minmax(0,1fr) auto; gap: 3px; margin: 0 0 4px; font-size: 10px; }
+.compact-view #main-screen .total-games-input { height: 28px; padding: 2px 4px; font-size: 16px; }
+.compact-view #main-screen .count-mode-row { margin: 0 0 4px; }
+.compact-view #main-screen .count-mode-control { font-size: 11px; gap: 4px; }
+.compact-view #main-screen .common-counter-area,
+.compact-view #main-screen .mode-counter-area { padding: 4px; border-radius: 8px; margin: 0 0 4px; }
+.compact-view #main-screen .counter-area-heading { font-size: 11px; margin: 0 0 4px; }
+.compact-view #main-screen .counter-mode-tabs { width: 100%; margin: 0 0 4px; padding: 2px; gap: 2px; border-radius: 7px; }
+.compact-view #main-screen .counter-mode-tab { flex: 1 0 auto; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-overflow: clip; font-size: 10px; padding: 5px 4px; border-radius: 5px; }
+.compact-view #main-screen .counter-list { --counter-size: min(52px, calc((100cqi - 10px) / 3)); --counter-gap: 5px; width: 100%; max-width: calc(3 * var(--counter-size) + 10px); padding: 0; row-gap: 6px; }
+.compact-view #main-screen .counter-item > .number { height: auto !important; min-height: 14px; padding-bottom: 2px; line-height: 1.05; }
+.compact-view #main-screen .counter-item .title { font-size: 10px; line-height: 1.2; min-height: 1.2em; margin-top: 3px; }
+.compact-view #main-screen .count-history-section { flex: none; width: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.compact-view #main-screen .count-history-heading { margin: 0; padding: 0; }
+.compact-view #main-screen .count-history-heading h2,
+.compact-view #main-screen .count-history-table-head,
+.compact-view #main-screen .count-history-current,
+.compact-view #main-screen .count-history-table-wrap,
+.compact-view #main-screen #count-history-more { display: none !important; }
+.compact-view #main-screen .count-history-actions { width: 100%; gap: 4px; }
+.compact-view #main-screen .count-history-button { font-size: 10px; padding: 3px 0; min-height: 30px; border-radius: 6px; }

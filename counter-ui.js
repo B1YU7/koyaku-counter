@@ -175,7 +175,9 @@ function updateCounterNumber(counterData, button, titleText) {
   const width = button.getBoundingClientRect().width || 150;
   const digits = String(counterData.count).length;
   const safeSize = Math.max(8, Math.floor((width - 12) / Math.max(digits * 0.62, 1)));
-  number.style.fontSize = `${Math.min(countFontSize, safeSize)}px`;
+  const displaySize = appContent.classList.contains("compact-view")
+    ? Math.max(12, Math.round(countFontSize * 0.55)) : countFontSize;
+  number.style.fontSize = `${Math.min(displaySize, safeSize)}px`;
   const operation = decrementSwitch.checked ? "減算" : "加算";
   button.setAttribute("aria-label",
     `${titleText}、${counterData.count}回。タップで${operation}、長押しで数値編集`);

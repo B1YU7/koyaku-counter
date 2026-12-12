@@ -236,18 +236,21 @@ function calculateFormula(tokens, syntaxOnly = false) {
     if (missingCounter) return { valid: true, value: null, note: "対象の小役が存在しません" };
     if (missing) return { valid: true, value: null, note: "" };
     if (dividedByZero || !Number.isFinite(value)) return { valid: true, value: null, note: "" };
-    if (value <= 0) return { valid: true, value: null, note: "計算結果が0以下のため表示できません" };
+    if (value <= 0 && !Number.isInteger(value)) return { valid: true, value: null, note: "計算結果が0以下のため表示できません" };
     return { valid: true, value };
   } catch (error) {
     return { valid: false, note: error.message };
   }
 }
 
-// 計算式はそのままに、保存した表示形式（分数または%）で結果を1つだけ表示する。
+// 整数の結果はそのまま表示し、それ以外は保存した表示形式（分数または%）で表示する。
 function probabilityResult(tokens, displayFormat = "fraction") {
   const result = calculateFormula(tokens);
   if (!result.valid || result.value === null) {
     return { main: "—", note: result.note ?? "計算できません" };
+  }
+  if (Number.isInteger(result.value)) {
+    return { main: String(result.value), note: "" };
   }
   if (normalizedProbabilityFormat(displayFormat) === "percent") {
     return { main: `${(result.value * 100).toFixed(1)}%`, note: "" };

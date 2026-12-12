@@ -40,6 +40,40 @@ rotateLayoutButton.addEventListener("click", () => {
   appContent.scrollTop = 0;
 });
 applyManualLayout();
+// 片手操作用の試作。カウンターDOMと保存処理は通常表示と共用する。
+const compactToggle = document.getElementById("compact-toggle");
+const compactSideOptions = document.querySelectorAll(".compact-side-option");
+const COMPACT_SIDE_KEY = "counterCompactSideV1";
+let compactSide = "right";
+try { if (localStorage.getItem(COMPACT_SIDE_KEY) === "left") compactSide = "left"; } catch (_) {}
+let compactEnabled = false;
+function syncCompactCounterView() {
+  const active = !mainScreen.hidden;
+  compactToggle.hidden = !active;
+  appContent.classList.toggle("compact-view", active && compactEnabled);
+  appContent.dataset.compactSide = compactSide;
+  compactToggle.setAttribute("aria-pressed", String(compactEnabled));
+  const label = compactEnabled ? "通常表示に戻す" : "コンパクト表示に切り替え";
+  compactToggle.setAttribute("aria-label", label);
+  compactToggle.title = label;
+  compactSideOptions.forEach(button => {
+    const selected = button.dataset.compactSide === compactSide;
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+  if (active) requestAnimationFrame(resizeCounterNumbers);
+}
+compactToggle.addEventListener("click", () => {
+  compactEnabled = !compactEnabled;
+  syncCompactCounterView();
+  appContent.scrollTop = 0;
+});
+compactSideOptions.forEach(button => button.addEventListener("click", () => {
+  compactSide = button.dataset.compactSide === "left" ? "left" : "right";
+  try { localStorage.setItem(COMPACT_SIDE_KEY, compactSide); } catch (_) {}
+  syncCompactCounterView();
+}));
+syncCompactCounterView();
 initMachineControls();
 // 一覧から別機種の設定を開くときだけ、切替後にその詳細を復元する。
 const restoredMachineDetail = sessionStorage.getItem("counterMachineSettingsRestoreV1");

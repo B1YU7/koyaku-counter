@@ -58,6 +58,7 @@
     <!-- ヘッダー：画面上部に固定（中央部分だけスクロール） -->
     <header class="app-header">
       <div class="app-header-inner">
+        <div class="header-layout-controls">
         <button type="button" id="rotate-layout" class="rotate-layout-button" aria-pressed="false" aria-label="横表示に切り替え" title="横表示に切り替え">
           <!-- スマートフォン＋回転矢印で画面の向き切り替えを明示 -->
           <svg class="rotate-layout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -67,6 +68,10 @@
             <path d="m18 10 3 2 2-3"></path>
           </svg>
         </button>
+        <button type="button" id="compact-toggle" class="rotate-layout-button compact-toggle" aria-pressed="false" aria-label="コンパクト表示に切り替え" title="コンパクト表示に切り替え">
+          <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><rect x="12" y="13" width="6" height="6" rx="1" fill="currentColor" stroke="none"/></svg>
+        </button>
+        </div>
         <div class="machine-header-row">
           <select id="machine-switch" aria-label="機種を切り替え"></select>
           <span class="machine-chevron" aria-hidden="true"></span>
@@ -306,6 +311,13 @@
               <div class="theme-toggle" role="group" aria-labelledby="reset-link-label">
                 <button type="button" class="theme-option reset-link-option" data-reset-link="off" aria-pressed="true">しない</button>
                 <button type="button" class="theme-option reset-link-option" data-reset-link="on" aria-pressed="false">する</button>
+              </div>
+            </div>
+            <div class="theme-setting compact-side-setting">
+              <span class="theme-setting-label" id="compact-side-label">コンパクト表示の位置</span>
+              <div class="theme-toggle" role="group" aria-labelledby="compact-side-label">
+                <button type="button" class="theme-option compact-side-option" data-compact-side="left" aria-pressed="false">左下</button>
+                <button type="button" class="theme-option compact-side-option" data-compact-side="right" aria-pressed="true">右下</button>
               </div>
             </div>
           </section>

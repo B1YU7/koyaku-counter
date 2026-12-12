@@ -506,6 +506,8 @@ function selectTab(tabName) {
     if (activeRowActionClose) activeRowActionClose();
   }
 
+  syncCompactCounterView();
+
   // 設定・確率タブを開くときに保存済みデータから最新表示にする。
   if (tabName === "settings") renderSettings();
   if (tabName === "counter") {
