@@ -47,6 +47,7 @@
   <script src="counter-ui.js" defer></script>
   <script src="settings-ui.js" defer></script>
   <script src="probability.js" defer></script>
+  <script src="kabaneri.js" defer></script>
   <script src="app-init.js" defer></script>
 </head>
 
@@ -290,6 +291,7 @@
               </div>
               <div id="machine-settings-list" class="machine-settings-list"></div>
               <button type="button" class="button add-button machine-add-button" id="machine-add">＋ 機種を追加</button>
+              <button type="button" class="button add-button machine-add-button" id="kabaneri-add">＋ カバネリ海門を追加</button>
             </section>
 
           </div>
@@ -476,6 +478,14 @@
     <form method="dialog" class="count-edit-actions reset-confirm-actions">
       <button type="submit" value="cancel" class="count-edit-cancel" autofocus>キャンセル</button>
       <button type="submit" value="reset" class="count-edit-reset">リセット</button>
+    </form>
+  </dialog>
+
+  <dialog id="kabaneri-record-dialog" class="reset-confirm-dialog" aria-labelledby="kabaneri-record-message">
+    <p id="kabaneri-record-message"></p>
+    <form method="dialog" class="count-edit-actions reset-confirm-actions">
+      <button type="submit" value="cancel" class="count-edit-cancel" autofocus>キャンセル</button>
+      <button type="submit" value="record" class="count-edit-reset">記録</button>
     </form>
   </dialog>
 

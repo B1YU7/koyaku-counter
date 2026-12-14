@@ -11,7 +11,7 @@ function isCountChange(entry) {
   return Boolean(entry && typeof entry === "object" &&
     typeof entry.counterId === "string" &&
     typeof entry.counterName === "string" &&
-    ["+1", "-1", "編集", "リセット"].includes(entry.action) &&
+    ["+1", "-1", "編集", "リセット", "pt記録"].includes(entry.action) &&
     Number.isSafeInteger(entry.before) && entry.before >= 0 &&
     Number.isSafeInteger(entry.after) && entry.after >= 0 &&
     typeof entry.at === "string" && !Number.isNaN(Date.parse(entry.at)));
@@ -120,7 +120,7 @@ function createHistoryRow(entry, undone, latestApplied) {
 function renderCountHistory() {
   // 他のタブで履歴が変更された場合は表示を保留し、カウンタータブを開いた時に更新。
   if (mainScreen.hidden) return;
-  countUndoButton.disabled = countHistory.past.length === 0;
+  countUndoButton.disabled = countHistory.past.length === 0 || countHistory.past.at(-1)?.action === "pt記録";
   countRedoButton.disabled = countHistory.future.length === 0;
   countHistoryCurrent.replaceChildren();
   countHistoryList.replaceChildren();
@@ -209,7 +209,7 @@ function changeCount(counterData, newValue, action) {
 
   const entry = {
     counterId: counterData.id,
-    counterName: counterData.name.trim() || `カウンター ${counters.indexOf(counterData) + 1}`,
+    counterName: isKabaneriMachine() ? kabaneriCounterLabel(counterData) : (counterData.name.trim() || `カウンター ${counters.indexOf(counterData) + 1}`),
     action,
     before: counterData.count,
     after: newValue,
@@ -246,7 +246,7 @@ function stepCountHistory(isRedo) {
   const from = isRedo ? countHistory.future : countHistory.past;
   const to = isRedo ? countHistory.past : countHistory.future;
   const entry = from[from.length - 1];
-  if (!entry) return;
+  if (!entry || entry.action === "pt記録") return;
   const target = counters.find(counter => counter.id === entry.counterId);
   if (!target) {
     from.pop();

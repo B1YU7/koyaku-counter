@@ -424,6 +424,11 @@ function getNewCounterName(groupId) {
 
 function renderSettings() {
   activeColorPickerSection = null;
+  const dedicated = isKabaneriMachine();
+  commonSettingsToggle.closest("section").hidden = dedicated;
+  modeSettingsList.closest("section").hidden = dedicated;
+  portraitColumnSelect.disabled = dedicated;
+  landscapeColumnSelect.disabled = dedicated;
   const editingMode = modes.find(mode => mode.id === editingModeId);
   // モード削除などで編集対象がなくなったら一覧へ戻す。
   if (!editingMode) editingModeId = null;
@@ -443,7 +448,7 @@ function renderSettings() {
   commonSettingsContent.hidden = !commonSettingsOpen;
   commonSettingsToggle.querySelector(".accordion-chevron").textContent = commonSettingsOpen ? "⌃" : "⌄";
   commonSettingsContent.replaceChildren();
-  if (commonSettingsOpen) commonSettingsContent.appendChild(createCounterEditor(COMMON_MODE_ID));
+  if (commonSettingsOpen && !dedicated) commonSettingsContent.appendChild(createCounterEditor(COMMON_MODE_ID));
   renderModeSettings();
   // 上限に達したら追加操作を無効化。既存データは勝手に削除しない。
   addModeButton.disabled = modes.length >= MAX_MODES;

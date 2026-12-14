@@ -926,7 +926,8 @@
 .compact-view #main-screen .counter-work-area::-webkit-scrollbar { display: none; }
 .compact-view #main-screen .total-games-row { grid-template-columns: auto minmax(0,1fr) auto; gap: 3px; margin: 0 0 4px; font-size: 10px; }
 .compact-view #main-screen .total-games-input { height: 28px; padding: 2px 4px; font-size: 16px; }
-.compact-view #main-screen .count-mode-row { margin: 0 0 4px; }
+.compact-view #main-screen .count-mode-row { margin: 0 0 4px; justify-content: flex-end; }
+.compact-view[data-compact-side="left"] #main-screen .count-mode-row { justify-content: flex-start; }
 .compact-view #main-screen .count-mode-control { font-size: 11px; gap: 4px; }
 .compact-view #main-screen .common-counter-area,
 .compact-view #main-screen .mode-counter-area { padding: 4px; border-radius: 8px; margin: 0 0 4px; }
@@ -945,3 +946,36 @@
 .compact-view #main-screen #count-history-more { display: none !important; }
 .compact-view #main-screen .count-history-actions { width: 100%; gap: 4px; }
 .compact-view #main-screen .count-history-button { font-size: 10px; padding: 3px 0; min-height: 30px; border-radius: 6px; }
+
+/* カバネリ海門：固定3列と列ヘッダー */
+#main-screen .counter-list.kabaneri-grid {
+  display: grid;
+  grid-template-columns: repeat(3, var(--counter-size));
+  justify-content: center;
+}
+.kabaneri-headers {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--counter-gap);
+  align-items: stretch;
+  margin-bottom: -8px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.kabaneri-headers > * {
+  display: flex; align-items: center; justify-content: center;
+  min-width: 0; min-height: 36px; padding: 3px 0;
+  font: inherit; font-weight: bold; color: var(--text,#222);
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.kabaneri-headers button {
+  border: 1px solid var(--border,#ccc); border-radius: 8px;
+  background: var(--surface-soft,#f8f8f8); cursor: pointer;
+}
+.compact-view #main-screen .kabaneri-headers { margin-bottom: 0; }
+.compact-view #main-screen .kabaneri-headers > * { min-height: 28px; font-size: 11px; }
+#kabaneri-record-message { margin: 0 0 18px; line-height: 1.5; overflow-wrap: anywhere; }
+#kabaneri-add { margin-top: 8px; }
+/* 端数の最終行（下段ベル）は従来の中央配置を維持する。 */
+#main-screen .kabaneri-grid > .counter-item:last-child { grid-column: 2; }

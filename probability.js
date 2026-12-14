@@ -101,7 +101,7 @@ const probabilityReorderControls = createMoveControls(false, false,
   () => moveSelectedProbability(-1), () => moveSelectedProbability(1), "選択した計算項目");
 probabilityReorderContainer.appendChild(probabilityReorderControls);
 function syncProbabilityReorderHeader() {
-  probabilityReorderContainer.hidden = probabilityScreen.hidden || !probabilityEditor.hidden;
+  probabilityReorderContainer.hidden = isKabaneriMachine() || probabilityScreen.hidden || !probabilityEditor.hidden;
 }
 function updateProbabilityReorderSelection() {
   syncReorderSelection(probabilityItems, reorderSelectedProbabilityId,
@@ -147,7 +147,7 @@ function tokenLabel(token) {
   if (token.type === "games") return "総ゲーム数";
   if (token.type === "counter") {
     const counter = counterForId(token.id);
-    return counter ? (counter.name.trim() || "名前なし") : "削除済みの小役";
+    return counter ? (isKabaneriMachine() ? kabaneriCounterLabel(counter) : (counter.name.trim() || "名前なし")) : "削除済みの小役";
   }
   return ({ "+": "＋", "-": "－", "*": "×", "/": "÷", "(": "（", ")": "）" })[token.value] || "?";
 }
@@ -261,6 +261,8 @@ function probabilityResult(tokens, displayFormat = "fraction") {
 }
 
 function renderProbabilityList() {
+  const dedicated = isKabaneriMachine();
+  probabilityAddButton.hidden = dedicated;
   if (!probabilityItems.some(item => item.id === reorderSelectedProbabilityId)) reorderSelectedProbabilityId = null;
   probabilityItemsElement.replaceChildren();
 
@@ -311,7 +313,8 @@ function renderProbabilityList() {
     const nameRow = document.createElement("div");
     nameRow.className = "probability-item-name-row";
     // 編集ボタンは各計算項目の右上に置く。並び替え選択と項目名は従来どおり。
-    nameRow.append(selector, name, actions);
+    if (dedicated) nameRow.append(name);
+    else nameRow.append(selector, name, actions);
     card.append(nameRow, result, expr, substituted);
     // 成功時の小さな百分率は廃止。入力エラー等の説明だけを残す。
     if (calculated.note) card.appendChild(detail);
@@ -409,6 +412,7 @@ function appendFormulaToken(token) {
 }
 
 function openProbabilityEditor(id = null) {
+  if (isKabaneriMachine()) return;
   probabilityNumberForm.reset();
   probabilityNumberError.hidden = true;
   probabilityNumberError.textContent = "";

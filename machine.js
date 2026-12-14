@@ -24,7 +24,8 @@ function sanitizeMachineList(value) {
   const ids = new Set();
   return value.filter(item => item && typeof item.id === "string" &&
       /^machine-[a-z0-9-]+$/i.test(item.id) && !ids.has(item.id) && ids.add(item.id))
-    .map(item => ({ id: item.id, name: typeof item.name === "string" ? item.name.slice(0, 40) : "機種" }));
+    .map(item => ({ id: item.id, name: typeof item.name === "string" ? item.name.slice(0, 40) : "機種",
+      ...(item.type === "kabaneri-kaimon" ? { type: item.type } : {}) }));
 }
 function loadMachineRegistry() {
   let saved = null;
@@ -65,6 +66,9 @@ function saveMachineRegistry() {
 }
 function getActiveMachine() {
   return machines.find(item => item.id === activeMachineId);
+}
+function isKabaneriMachine() {
+  return getActiveMachine()?.type === "kabaneri-kaimon";
 }
 function hasUncommittedMachineEdits() {
   return typeof probabilityEditor !== "undefined" && probabilityEditor &&
@@ -447,8 +451,9 @@ function buildCurrentMachinePreset(machineId = activeMachineId) {
 
   return {
     format: "koyaku-counter-machine-preset",
-    version: 2,
+    version: machine.type === "kabaneri-kaimon" ? 3 : 2,
     machine: {
+      ...(machine.type === "kabaneri-kaimon" ? { type: machine.type } : {}),
       name: machine.name,
       modes: exportedModes,
       counters: exportedCounters,
@@ -526,10 +531,11 @@ function presetString(value, maxLength, label) {
 
 function validateMachinePreset(source) {
   presetFields(source, ["format", "version", "machine"], "ファイル");
-  presetRequirement(source.format === MACHINE_PRESET_FORMAT && [1, 2].includes(source.version),
+  presetRequirement(source.format === MACHINE_PRESET_FORMAT && [1, 2, 3].includes(source.version),
     "対応していないプリセット形式・バージョンです。");
   const machine = source.machine;
-  presetFields(machine, ["name", "modes", "counters", "calculations", "displaySettings"], "機種");
+  presetFields(machine, ["name", "modes", "counters", "calculations", "displaySettings", ...(source.version === 3 ? ["type"] : [])], "機種");
+  if (source.version === 3) presetRequirement(machine.type === "kabaneri-kaimon", "未対応の専用機種です。");
   const name = presetString(machine.name, 40, "機種名");
   presetRequirement(Array.isArray(machine.modes) && machine.modes.length <= MAX_MODES,
     "モード数が上限を超えているか、形式が正しくありません。");
@@ -565,10 +571,10 @@ function validateMachinePreset(source) {
   });
 
   const validCalculations = machine.calculations.map((item, index) => {
-    presetFields(item, source.version === 2
+    presetFields(item, source.version >= 2
       ? ["name", "displayFormat", "tokens", "settingDifferences"]
       : ["name", "displayFormat", "tokens"], `計算項目${index + 1}`);
-    if (source.version === 2) {
+    if (source.version >= 2) {
       presetRequirement(Array.isArray(item.settingDifferences) && item.settingDifferences.length === 6 &&
         item.settingDifferences.every(value => typeof value === "string" && value.length <= 40 &&
           !/[\x00-\x1f\x7f]/.test(value)), "設定差の形式が正しくありません。");
@@ -609,7 +615,7 @@ function validateMachinePreset(source) {
     return {
       name: presetString(item.name, 40, "計算項目名"),
       displayFormat: item.displayFormat, tokens,
-      settingDifferences: source.version === 2
+      settingDifferences: source.version >= 2
         ? normalizedSettingDifferences(item.settingDifferences) : normalizedSettingDifferences()
     };
   });
@@ -623,8 +629,19 @@ function validateMachinePreset(source) {
   presetRequirement(["square", "circle"].includes(settings.buttonShape), "カウントボタンの形が不正です。");
   presetRequirement([8, 20, 32, 44, 56].includes(settings.countFontSize), "カウント値の文字サイズが不正です。");
 
+  if (source.version === 3) {
+    const expected = kabaneriPreset().machine;
+    presetRequirement(validModes.length === 0 &&
+      JSON.stringify(validCounters) === JSON.stringify(expected.counters) &&
+      validCalculations.length === expected.calculations.length &&
+      validCalculations.every((item, i) => item.name === expected.calculations[i].name &&
+        JSON.stringify(item.tokens) === JSON.stringify(expected.calculations[i].tokens)) &&
+      settings.portraitColumns === 3 && settings.landscapeColumns === 3,
+      "専用機種の固定構成が一致しません。");
+  }
   // 入力ファイルのオブジェクトをそのまま保持せず、許可したフィールドだけの新しいデータを返す。
   return {
+    ...(source.version === 3 ? { type: machine.type } : {}),
     name,
     modes: validModes,
     counters: validCounters,
@@ -718,7 +735,7 @@ function renderMachineImportPreview(preset) {
   });
 }
 
-function importMachinePreset(preset) {
+function importMachinePreset(preset, restoreTab = "settings") {
   const previousRegistry = localStorage.getItem(MACHINE_REGISTRY_KEY);
   const previousActive = localStorage.getItem(ACTIVE_MACHINE_KEY);
   let id;
@@ -737,13 +754,13 @@ function importMachinePreset(preset) {
       localStorage.setItem(fullKey, value);
       savedKeys.push(fullKey);
     }
-    machines.push({ id, name: preset.name });
+    machines.push({ id, name: preset.name, ...(preset.type === "kabaneri-kaimon" ? { type: preset.type } : {}) });
     addedMachine = true;
     saveMachineRegistry();
     registryUpdated = true;
     // タブ表示は設定に戻す。セッション保存に失敗してもインポート自体は可能。
     try {
-      sessionStorage.setItem("counterMachineTabRestoreV1", "settings");
+      sessionStorage.setItem("counterMachineTabRestoreV1", restoreTab);
       sessionStorage.removeItem("counterMachineSettingsRestoreV1");
     } catch (_) { /* 表示のみ */ }
     localStorage.setItem(ACTIVE_MACHINE_KEY, id);

@@ -51,6 +51,7 @@ let portraitColumnCount = readColumns(PORTRAIT_COLUMN_STORAGE_KEY, 4);
 let landscapeColumnCount = readColumns(LANDSCAPE_COLUMN_STORAGE_KEY, 6);
 
 function getActiveColumnCount() {
+  if (isKabaneriMachine()) return 3;
   return document.documentElement.classList.contains("landscape-mode")
     ? landscapeColumnCount : portraitColumnCount;
 }
@@ -162,7 +163,7 @@ decrementSwitch.addEventListener("change", function() {
 // メイン画面
 // ===================================
 
-const LONG_PRESS_MS = 650;
+const LONG_PRESS_MS = 550;
 const LONG_PRESS_MOVE_LIMIT = 12;
 
 // カウンターの表示更新をDOM作成から分離する。
@@ -180,7 +181,7 @@ function updateCounterNumber(counterData, button, titleText) {
   number.style.fontSize = `${Math.min(displaySize, safeSize)}px`;
   const operation = decrementSwitch.checked ? "減算" : "加算";
   button.setAttribute("aria-label",
-    `${titleText}、${counterData.count}回。タップで${operation}、長押しで数値編集`);
+    `${isKabaneriMachine() ? kabaneriCounterLabel(counterData) : titleText}、${counterData.count}回。タップで${operation}、長押しで数値編集`);
 }
 
 // 数字の描画位置を基準に、枠の上余白と行間を揃える。
@@ -223,7 +224,7 @@ function counterLabelBottomGap(label) {
 
 function balanceCounterSpacing(list) {
   if (!list.getClientRects().length) return;
-  const items = Array.from(list.children);
+  const items = Array.from(list.children).filter(item => item.classList.contains("counter-item"));
   if (!items.length) return;
   // 実際に折り返された行を取得する。端数行・横表示にも対応する。
   const rows = [];
@@ -242,7 +243,7 @@ function balanceCounterSpacing(list) {
   const cardStyle = getComputedStyle(list.parentElement);
   const bottomGap = parseFloat(cardStyle.paddingBottom) + rowBottomGaps[rowBottomGaps.length - 1];
   const heading = list.previousElementSibling;
-  const topGap = heading && !heading.hidden
+  const topGap = list.classList.contains("kabaneri-grid") ? 0 : heading && !heading.hidden
     ? parseFloat(getComputedStyle(heading).marginBottom)
     : parseFloat(cardStyle.paddingTop);
   const heights = rows.map((row, index) => {
@@ -304,6 +305,9 @@ window.addEventListener("resize", () => requestAnimationFrame(resizeCounterNumbe
 
 function renderCounterGroup(targetList, groupCounters) {
   targetList.replaceChildren();
+  const dedicated = isKabaneriMachine() && targetList === commonCounterList;
+  targetList.classList.toggle("kabaneri-grid", dedicated);
+  if (dedicated) targetList.appendChild(createKabaneriHeader());
   groupCounters.forEach((counterData, index) => {
     const item = document.createElement("div");
     item.className = "counter-item";
@@ -329,50 +333,55 @@ function renderCounterGroup(targetList, groupCounters) {
     number.setAttribute("aria-hidden", "true");
 
     // 長押しを通常タップと区別する。指を動かしてスクロールしたときは取り消す。
-    let holdTimer = null;
+    let holdPointerId = null;
+    let holdStartedAt = 0;
     let longPressed = false;
     let pointerMoved = false;
     let pointerStartX = 0;
     let pointerStartY = 0;
 
-    function cancelHoldTimer() {
-      if (holdTimer !== null) {
-        clearTimeout(holdTimer);
-        holdTimer = null;
-      }
-    }
-
     counter.addEventListener("pointerdown", function(event) {
       if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
 
-      cancelHoldTimer();
+      holdPointerId = event.pointerId;
+      holdStartedAt = performance.now();
       longPressed = false;
       pointerMoved = false;
       pointerStartX = event.clientX;
       pointerStartY = event.clientY;
-
-      holdTimer = setTimeout(function() {
-        holdTimer = null;
-        longPressed = true;
-        openCountEditor(counterData);
-      }, LONG_PRESS_MS);
     });
 
     counter.addEventListener("pointermove", function(event) {
-      if (holdTimer === null) return;
+      if (holdPointerId !== event.pointerId) return;
       if (Math.hypot(event.clientX - pointerStartX, event.clientY - pointerStartY)
           > LONG_PRESS_MOVE_LIMIT) {
         pointerMoved = true;
-        cancelHoldTimer();
+        holdPointerId = null;
       }
     });
 
-    counter.addEventListener("pointerup", cancelHoldTimer);
-    counter.addEventListener("pointercancel", function() {
-      pointerMoved = true;
-      cancelHoldTimer();
+    counter.addEventListener("pointerup", function(event) {
+      if (holdPointerId !== event.pointerId) return;
+      holdPointerId = null;
+      if (Math.hypot(event.clientX - pointerStartX, event.clientY - pointerStartY)
+          > LONG_PRESS_MOVE_LIMIT) {
+        pointerMoved = true;
+        return;
+      }
+      if (performance.now() - holdStartedAt < LONG_PRESS_MS) return;
+      longPressed = true;
+      // タイマーからではなくユーザーの操作中にフォーカスし、
+      // iOSでも編集画面を開くと同時に数字キーボードを出せるようにする。
+      openCountEditor(counterData);
     });
-    counter.addEventListener("pointerleave", cancelHoldTimer);
+
+    function cancelHold(event) {
+      if (holdPointerId !== event.pointerId) return;
+      holdPointerId = null;
+      pointerMoved = true;
+    }
+    counter.addEventListener("pointercancel", cancelHold);
+    counter.addEventListener("pointerleave", cancelHold);
 
     // iPhone等で長押し時に出るコンテキストメニューを抑止する。
     counter.addEventListener("contextmenu", function(event) {
@@ -458,7 +467,7 @@ let editingCounter = null;
 
 function openCountEditor(counterData) {
   editingCounter = counterData;
-  countEditTitle.textContent = counterData.name.trim() || "小役";
+  countEditTitle.textContent = isKabaneriMachine() ? kabaneriCounterLabel(counterData) : (counterData.name.trim() || "小役");
   countEditInput.value = String(counterData.count);
   countEditError.hidden = true;
   if (typeof countEditDialog.showModal === "function" && !countEditDialog.open) {

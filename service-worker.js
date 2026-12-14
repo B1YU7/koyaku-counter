@@ -1,6 +1,6 @@
 // 初回のオンライン読み込み後、PWAをオフラインでも動かす。
 // バージョン更新時はCACHE_NAMEを更新する。
-const CACHE_NAME = "slot-counter-offline-v90-compact-counter";
+const CACHE_NAME = "slot-counter-offline-v93-kabaneri";
 const CACHE_PREFIX = "slot-counter-offline-";
 const APP_ASSETS = [
   "./",
@@ -17,6 +17,7 @@ const APP_ASSETS = [
   "./settings-ui.js",
   "./probability.js",
   "./app-init.js",
+  "./kabaneri.js",
   "./theme.js",
   "./manifest.json",
   "./icons/favicon.ico",
