@@ -1,10 +1,10 @@
-// カバネリ海門専用機種。既存の汎用機種とは別の保存領域を使う。
+// 超カバネリ海門専用機種。既存の汎用機種とは別の保存領域を使う。
 function kabaneriPreset() {
   return {
   "format": "koyaku-counter-machine-preset",
   "version": 3,
   "machine": {
-    "name": "カバネリ海門",
+    "name": "超カバネリ海門",
     "modes": [],
     "counters": [
       {
@@ -221,5 +221,5 @@ for (const eventName of ["contextmenu", "selectstart", "copy"]) {
 document.getElementById("kabaneri-add").addEventListener("click", () => {
   if (!confirmMachineNavigation()) return;
   try { importMachinePreset(validateMachinePreset(kabaneriPreset()), "counter"); }
-  catch (error) { console.error(error); window.alert("カバネリ海門を追加できませんでした。既存の機種は変更していません。"); }
+  catch (error) { console.error(error); window.alert("超カバネリ海門を追加できませんでした。既存の機種は変更していません。"); }
 });

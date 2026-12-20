@@ -973,9 +973,40 @@
   border: 1px solid var(--border,#ccc); border-radius: 8px;
   background: var(--surface-soft,#f8f8f8); cursor: pointer;
 }
+/* 無名・生駒：両テーマの下地に馴染む控えめな色。文字色はテーマに従う。 */
+.kabaneri-headers > button:first-child {
+  background: rgba(190, 70, 70, 0.18);
+  border-color: rgba(190, 70, 70, 0.48);
+}
+.kabaneri-headers > button:nth-child(2) {
+  background: rgba(55, 145, 85, 0.18);
+  border-color: rgba(55, 145, 85, 0.48);
+}
 .compact-view #main-screen .kabaneri-headers { margin-bottom: 0; }
 .compact-view #main-screen .kabaneri-headers > * { min-height: 28px; font-size: 11px; }
 #kabaneri-record-message { margin: 0 0 18px; line-height: 1.5; overflow-wrap: anywhere; }
 #kabaneri-add { margin-top: 8px; }
 /* 端数の最終行（下段ベル）は従来の中央配置を維持する。 */
 #main-screen .kabaneri-grid > .counter-item:last-child { grid-column: 2; }
+
+/* 超カバネリ海門専用の機種名。通常機種や操作ボタンの配色は維持。 */
+:root { --kabaneri-machine-name-color: #245C9B; }
+:root[data-theme="dark"] { --kabaneri-machine-name-color: #82B9F4; }
+.app-header-inner > .machine-header-row #machine-switch.kabaneri-machine-name,
+#machine-switch option.kabaneri-machine-name,
+.machine-settings-item .mode-row-name.kabaneri-machine-name,
+#machine-name-fixed {
+  color: var(--kabaneri-machine-name-color);
+}
+/* 選択中の専用色を通常機種の選択肢へ継承させない。 */
+#machine-switch option:not(.kabaneri-machine-name) { color: var(--text, #222); }
+#machine-name-fixed {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#machine-name-input[hidden], #machine-name-fixed[hidden] { display: none !important; }

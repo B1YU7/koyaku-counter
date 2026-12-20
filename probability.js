@@ -260,6 +260,69 @@ function probabilityResult(tokens, displayFormat = "fraction") {
   return { main: `1/${denominator.toFixed(1)}`, note: "" };
 }
 
+// 添付「カバネリ海門」Excel の「アイテムくじ」シートに基づく参照表。
+let kabaneriItemLotteryExpanded = false;
+function createKabaneriItemLotteryCard() {
+  const card = document.createElement("section");
+  card.className = "probability-item kabaneri-item-lottery";
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "kabaneri-item-lottery-toggle";
+  toggle.setAttribute("aria-controls", "kabaneri-item-lottery-body");
+  toggle.setAttribute("aria-expanded", String(kabaneriItemLotteryExpanded));
+  const title = document.createElement("span");
+  title.className = "probability-item-name";
+  title.textContent = "アイテムくじ";
+  const chevron = document.createElement("span");
+  chevron.className = "accordion-chevron";
+  chevron.setAttribute("aria-hidden", "true");
+  toggle.append(title, chevron);
+  const content = document.createElement("div");
+  content.id = "kabaneri-item-lottery-body";
+  content.className = "kabaneri-item-lottery-body";
+  content.hidden = !kabaneriItemLotteryExpanded;
+  toggle.addEventListener("click", () => {
+    kabaneriItemLotteryExpanded = content.hidden;
+    content.hidden = !kabaneriItemLotteryExpanded;
+    toggle.setAttribute("aria-expanded", String(kabaneriItemLotteryExpanded));
+  });
+  card.append(toggle, content);
+  function heading(text) {
+    const h = document.createElement("h4");
+    h.textContent = text;
+    content.append(h);
+  }
+  function table(headers, rows) {
+    const t = document.createElement("table");
+    const head = t.createTHead().insertRow();
+    headers.forEach(text => {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = text;
+      head.append(th);
+    });
+    const body = t.createTBody();
+    rows.forEach(([name, hint]) => {
+      const row = body.insertRow();
+      const th = document.createElement("th");
+      th.scope = "row";
+      th.textContent = name;
+      row.append(th);
+      row.insertCell().textContent = hint;
+    });
+    content.append(t);
+  }
+  heading("アイテムくじの示唆");
+  table(["パターン", "示唆"], [["ツラヌキ筒", "設定4以外示唆"], ["無名の短銃", "設定3以外示唆"], ["自決袋", "設定2以上示唆"], ["来栖の刀", "設定2・3否定（設定6で出やすい）"], ["無名のけん玉", "設定1・3否定（設定6で出やすい）"], ["菖蒲の弓", "高設定示唆"], ["ミヤマカラスアゲハ", "高設定示唆（強）"], ["小吉", "設定2以上"], ["中吉", "設定4以上"], ["大吉", "設定6"]]);
+  heading("小吉の選択割合（電源OFF→ON後5回目まで）");
+  table(["回次", "選択割合"], [["1回目", "設定6のみ出やすい"], ["2回目", "設定2・6で出やすい"], ["3回目", "設定3・6で出やすい"], ["4回目", "設定4・6で出やすい"], ["5回目", "設定5・6で出やすい"]]);
+  heading("特殊な示唆が発生しやすい状況");
+  const note = document.createElement("p");
+  note.textContent = "電源OFF→ON後の5回目まで\n6回目以降の5の倍数回目（10・15・20回目など）";
+  content.append(note);
+  return card;
+}
+
 function renderProbabilityList() {
   const dedicated = isKabaneriMachine();
   probabilityAddButton.hidden = dedicated;
@@ -353,6 +416,7 @@ function renderProbabilityList() {
     }
     probabilityItemsElement.appendChild(card);
   });
+  if (dedicated) probabilityItemsElement.appendChild(createKabaneriItemLotteryCard());
   updateProbabilityReorderSelection();
 }
 

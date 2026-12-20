@@ -24,7 +24,8 @@ function sanitizeMachineList(value) {
   const ids = new Set();
   return value.filter(item => item && typeof item.id === "string" &&
       /^machine-[a-z0-9-]+$/i.test(item.id) && !ids.has(item.id) && ids.add(item.id))
-    .map(item => ({ id: item.id, name: typeof item.name === "string" ? item.name.slice(0, 40) : "機種",
+    .map(item => ({ id: item.id, name: item.type === "kabaneri-kaimon"
+        ? "超カバネリ海門" : typeof item.name === "string" ? item.name.slice(0, 40) : "機種",
       ...(item.type === "kabaneri-kaimon" ? { type: item.type } : {}) }));
 }
 function loadMachineRegistry() {
@@ -99,10 +100,12 @@ function renderMachineSelect() {
     const option = document.createElement("option");
     option.value = machine.id;
     option.textContent = machine.name.trim() || "名前なし";
+    option.classList.toggle("kabaneri-machine-name", machine.type === "kabaneri-kaimon");
     select.appendChild(option);
   });
   select.value = activeMachineId;
   select.title = getActiveMachine()?.name || "機種";
+  select.classList.toggle("kabaneri-machine-name", isKabaneriMachine());
   // 書き出し対象は現在の機種と独立。名前変更・並び替え後も選択を保持する。
   const exportSelect = document.getElementById("machine-export-target");
   if (exportSelect) {
@@ -152,7 +155,16 @@ function renderMachineSettings() {
   overview.hidden = !!editingMachineId;
   editDetail.hidden = !editingMachineId;
   if (editingMachine) {
-    document.getElementById("machine-name-input").value = editingMachine.name;
+    const dedicated = editingMachine.type === "kabaneri-kaimon";
+    const nameInput = document.getElementById("machine-name-input");
+    const fixedName = document.getElementById("machine-name-fixed");
+    nameInput.value = editingMachine.name;
+    nameInput.hidden = dedicated;
+    nameInput.disabled = dedicated;
+    fixedName.hidden = !dedicated;
+    fixedName.textContent = dedicated ? editingMachine.name : "";
+    const nameLabel = editDetail.querySelector(".machine-settings-group > label");
+    nameLabel.htmlFor = dedicated ? "machine-name-fixed" : "machine-name-input";
     document.getElementById("machine-delete").disabled = machines.length === 1;
   }
   list.replaceChildren();
@@ -174,6 +186,7 @@ function renderMachineSettings() {
     toggle.setAttribute("aria-label", `${machine.name.trim() || "名前なし"}の機種設定へ移動`);
     const label = document.createElement("span");
     label.className = "mode-row-name";
+    label.classList.toggle("kabaneri-machine-name", machine.type === "kabaneri-kaimon");
     label.textContent = machine.name.trim() || "名前なし";
     const arrow = document.createElement("span");
     arrow.className = "mode-row-arrow";
@@ -257,7 +270,7 @@ function initMachineControls() {
   });
   nameInput.addEventListener("input", () => {
     const machine = machines.find(item => item.id === editingMachineId);
-    if (!machine) return;
+    if (!machine || machine.type === "kabaneri-kaimon") return;
     const previous = machine.name;
     machine.name = nameInput.value.slice(0, 40);
     try {
@@ -536,7 +549,8 @@ function validateMachinePreset(source) {
   const machine = source.machine;
   presetFields(machine, ["name", "modes", "counters", "calculations", "displaySettings", ...(source.version === 3 ? ["type"] : [])], "機種");
   if (source.version === 3) presetRequirement(machine.type === "kabaneri-kaimon", "未対応の専用機種です。");
-  const name = presetString(machine.name, 40, "機種名");
+  const originalName = presetString(machine.name, 40, "機種名");
+  const name = source.version === 3 ? "超カバネリ海門" : originalName;
   presetRequirement(Array.isArray(machine.modes) && machine.modes.length <= MAX_MODES,
     "モード数が上限を超えているか、形式が正しくありません。");
   presetRequirement(Array.isArray(machine.counters) && machine.counters.length >= 1 &&

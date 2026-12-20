@@ -814,3 +814,26 @@
 #settings-mode-detail-content > .nested-counter-settings { padding: 15px;
   border: 1px solid var(--border,#ddd); background: var(--surface,#fff); }
 
+
+/* 超カバネリ海門専用のアイテムくじ参照表 */
+.kabaneri-item-lottery { grid-column: 1 / -1; -webkit-user-select: none; user-select: none; }
+.probability-item.kabaneri-item-lottery { padding: 0; }
+.kabaneri-item-lottery-toggle {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; min-height: 58px; padding: 14px 16px; box-sizing: border-box;
+  border: 0; border-radius: 12px; background: transparent;
+  color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.kabaneri-item-lottery-toggle[aria-expanded="true"] .accordion-chevron::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.kabaneri-item-lottery-body { padding: 0 16px 16px; }
+.kabaneri-item-lottery-body[hidden] { display: none; }
+.kabaneri-item-lottery-body > h4:first-child { margin-top: 0; }
+.kabaneri-item-lottery h4 { font-size: 13px; margin: 16px 0 6px; line-height: 1.5; }
+.kabaneri-item-lottery table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; line-height: 1.5; }
+.kabaneri-item-lottery th, .kabaneri-item-lottery td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border, #ddd); overflow-wrap: anywhere; vertical-align: top; }
+.kabaneri-item-lottery th:first-child { width: 40%; }
+.kabaneri-item-lottery thead th { background: var(--surface-soft, #f8f8f8); }
+.kabaneri-item-lottery tbody th { font-weight: normal; }
+.kabaneri-item-lottery p { white-space: pre-line; margin: 0; font-size: 13px; line-height: 1.5; }
